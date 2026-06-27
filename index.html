@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Budget Tracker</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+
+    <!-- ===================== HEADER ===================== -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="app-title">💰 Budget Tracker</h1>
+      </div>
+      <div class="header-right">
+        <!-- Theme toggle button; JS will swap the icon and data-theme -->
+        <button id="theme-toggle-btn" class="btn btn-icon" aria-label="Toggle dark mode" title="Toggle theme">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== MAIN LAYOUT ===================== -->
+    <main class="app-container">
+
+      <!-- ========== LEFT COLUMN ========== -->
+      <aside class="sidebar">
+
+        <!-- Budget Limit Card -->
+        <section class="card" id="budget-card">
+          <h2 class="card-title">Budget Limit</h2>
+          <div class="form-group">
+            <label for="budget-input" class="form-label">Set monthly limit ($)</label>
+            <input
+              type="number"
+              id="budget-input"
+              class="form-control"
+              placeholder="e.g. 1000"
+              min="0"
+              step="0.01"
+            />
+          </div>
+          <button id="set-budget-btn" class="btn btn-primary btn-full">Set Budget</button>
+
+          <!-- Budget status display — color changes based on spending vs limit -->
+          <div id="budget-status" class="budget-status" aria-live="polite"></div>
+        </section>
+
+        <!-- Add Category Card -->
+        <section class="card">
+          <h2 class="card-title">Categories</h2>
+          <div class="form-group">
+            <label for="new-category-input" class="form-label">Add custom category</label>
+            <input
+              type="text"
+              id="new-category-input"
+              class="form-control"
+              placeholder="e.g. Subscriptions"
+              maxlength="30"
+            />
+          </div>
+          <button id="add-category-btn" class="btn btn-secondary btn-full">Add Category</button>
+
+          <!-- List of user-created custom categories with delete buttons -->
+          <ul id="custom-category-list" class="tag-list" aria-label="Custom categories"></ul>
+        </section>
+
+      </aside>
+
+      <!-- ========== RIGHT COLUMN ========== -->
+      <div class="main-content">
+
+        <!-- Summary Cards Row -->
+        <section class="summary-row" aria-label="Financial summary">
+          <div class="summary-card summary-card--total">
+            <p class="summary-label">Total Spent</p>
+            <p class="summary-value" id="total-spent">$0.00</p>
+          </div>
+          <div class="summary-card summary-card--budget">
+            <p class="summary-label">Budget Remaining</p>
+            <p class="summary-value" id="budget-remaining">—</p>
+          </div>
+          <div class="summary-card summary-card--count">
+            <p class="summary-label">Transactions</p>
+            <p class="summary-value" id="transaction-count">0</p>
+          </div>
+        </section>
+
+        <!-- Add Expense Form Card -->
+        <section class="card" id="add-expense-card">
+          <h2 class="card-title">Add Expense</h2>
+          <form id="expense-form" novalidate>
+            <div class="form-row">
+
+              <!-- Amount field -->
+              <div class="form-group form-group--amount">
+                <label for="expense-amount" class="form-label">Amount ($) <span class="required">*</span></label>
+                <input
+                  type="number"
+                  id="expense-amount"
+                  class="form-control"
+                  placeholder="0.00"
+                  min="0.01"
+                  step="0.01"
+                  required
+                />
+              </div>
+
+              <!-- Category dropdown — populated by JS -->
+              <div class="form-group form-group--category">
+                <label for="expense-category" class="form-label">Category <span class="required">*</span></label>
+                <select id="expense-category" class="form-control" required>
+                  <!-- Options are injected by app.js -->
+                </select>
+              </div>
+
+              <!-- Date field (defaults to today via JS) -->
+              <div class="form-group form-group--date">
+                <label for="expense-date" class="form-label">Date</label>
+                <input
+                  type="date"
+                  id="expense-date"
+                  class="form-control"
+                />
+              </div>
+
+            </div>
+
+            <!-- Description field -->
+            <div class="form-group">
+              <label for="expense-description" class="form-label">Description (optional)</label>
+              <input
+                type="text"
+                id="expense-description"
+                class="form-control"
+                placeholder="What was this expense for?"
+                maxlength="100"
+              />
+            </div>
+
+            <!-- Validation error message area -->
+            <p id="form-error" class="form-error" role="alert" aria-live="polite"></p>
+
+            <button type="submit" class="btn btn-primary">Add Expense</button>
+          </form>
+        </section>
+
+        <!-- Expense List Card -->
+        <section class="card" id="expense-list-card">
+          <div class="card-header-row">
+            <h2 class="card-title">Transactions</h2>
+            <!-- Filter/search controls -->
+            <div class="filter-controls">
+              <input
+                type="text"
+                id="search-input"
+                class="form-control form-control--small"
+                placeholder="🔍 Search..."
+                aria-label="Search expenses"
+              />
+              <select id="filter-category" class="form-control form-control--small" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+              </select>
+              <button id="clear-all-btn" class="btn btn-danger btn-small" title="Delete all transactions">
+                Clear All
+              </button>
+            </div>
+          </div>
+
+          <!-- The list is rendered by JS; empty state is shown when there are no items -->
+          <ul id="expense-list" class="expense-list" aria-label="Expense transactions"></ul>
+
+          <!-- Empty state placeholder (hidden when list has items) -->
+          <div id="empty-state" class="empty-state">
+            <span class="empty-state-icon">📭</span>
+            <p>No transactions yet. Add your first expense above!</p>
+          </div>
+        </section>
+
+      </div><!-- /main-content -->
+
+    </main><!-- /app-container -->
+
+    <!-- ===================== TOAST NOTIFICATION ===================== -->
+    <!-- JS shows/hides this element for brief feedback messages -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Load the single JavaScript file -->
+    <script src="js/app.js"></script>
+  </body>
+</html>

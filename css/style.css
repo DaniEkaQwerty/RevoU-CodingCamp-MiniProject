@@ -1,0 +1,866 @@
+/* ==========================================================================
+   style.css — Budget Tracker
+   Organized in sections:
+   1. CSS Custom Properties (Design Tokens)
+   2. Reset & Base
+   3. Layout
+   4. Typography
+   5. Buttons
+   6. Form Controls
+   7. Cards
+   8. Header
+   9. Summary Row
+   10. Expense List
+   11. Budget Status
+   12. Tags (Custom Categories)
+   13. Empty State
+   14. Toast Notification
+   15. Animations
+   16. Dark Theme Overrides
+   17. Responsive / Media Queries
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. CSS CUSTOM PROPERTIES (DESIGN TOKENS)
+   Using CSS variables makes theming (light/dark) simple — we only redefine
+   these variables in the [data-theme="dark"] block at the end.
+   ========================================================================== */
+
+:root {
+  /* --- Color Palette (Light Theme) --- */
+  --color-bg:           #f7f7f5;      /* Page background (off-white like Notion) */
+  --color-surface:      #ffffff;      /* Card / panel background */
+  --color-surface-alt:  #f0f0ed;      /* Subtle secondary surface */
+  --color-border:       #e8e8e5;      /* Dividers and input borders */
+
+  --color-text-primary:   #1a1a1a;    /* Main body text */
+  --color-text-secondary: #6b6b6b;    /* Labels, muted descriptions */
+  --color-text-placeholder: #b0b0aa;  /* Input placeholder text */
+
+  --color-primary:        #4a6cf7;    /* Brand accent / CTA buttons */
+  --color-primary-hover:  #3a5ce0;    /* Hover state for primary */
+  --color-secondary:      #f0f0ed;    /* Secondary button background */
+  --color-secondary-hover:#e4e4e0;
+
+  --color-danger:         #e74c3c;    /* Delete / alert color */
+  --color-danger-hover:   #c0392b;
+  --color-danger-bg:      #fdf2f1;    /* Light red background for alerts */
+
+  --color-success:        #27ae60;    /* Positive indicator */
+  --color-warning:        #e67e22;    /* Budget warning */
+
+  /* --- Spending indicator colors for summary cards --- */
+  --color-over-budget:    #e74c3c;
+  --color-near-budget:    #e67e22;
+  --color-under-budget:   #27ae60;
+
+  /* --- Spacing Scale --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+
+  /* --- Typography --- */
+  --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-size-xs:   12px;
+  --font-size-sm:   13px;
+  --font-size-base: 15px;
+  --font-size-md:   17px;
+  --font-size-lg:   20px;
+  --font-size-xl:   24px;
+  --font-size-2xl:  30px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-base: 1.6;
+
+  /* --- Borders & Shadows --- */
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  14px;
+  --radius-full: 9999px;
+  --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md:  0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --shadow-lg:  0 8px 24px rgba(0, 0, 0, 0.10), 0 4px 8px rgba(0, 0, 0, 0.06);
+
+  /* --- Transitions --- */
+  --transition-fast:   0.15s ease;
+  --transition-normal: 0.25s ease;
+  --transition-slow:   0.4s ease;
+
+  /* --- Layout --- */
+  --sidebar-width: 280px;
+  --content-max-width: 1100px;
+  --header-height: 64px;
+}
+
+
+/* ==========================================================================
+   2. RESET & BASE
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: var(--font-size-base);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg);
+  /* Smooth background/color transition when toggling dark mode */
+  transition: background-color var(--transition-slow), color var(--transition-slow);
+  min-height: 100vh;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+
+/* ==========================================================================
+   3. LAYOUT
+   ========================================================================== */
+
+/* Main wrapper that centers content and creates the two-column grid */
+.app-container {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  gap: var(--space-6);
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+  padding-top: calc(var(--header-height) + var(--space-6));
+}
+
+/* Sidebar stacks its children vertically */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Right column stacks its children vertically */
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+
+/* ==========================================================================
+   4. TYPOGRAPHY
+   ========================================================================== */
+
+.app-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.5px;
+  color: var(--color-text-primary);
+}
+
+.card-title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-4);
+}
+
+.form-label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+/* The asterisk for required fields */
+.required {
+  color: var(--color-danger);
+}
+
+.form-error {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+  min-height: 18px; /* Prevent layout shift when error appears/disappears */
+  margin-bottom: var(--space-3);
+}
+
+
+/* ==========================================================================
+   5. BUTTONS
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+              transform var(--transition-fast),
+              box-shadow var(--transition-fast);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* Full-width button modifier */
+.btn-full {
+  width: 100%;
+}
+
+/* Primary CTA — filled accent color */
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+/* Secondary — subtle background */
+.btn-secondary {
+  background-color: var(--color-secondary);
+  color: var(--color-text-primary);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-secondary-hover);
+}
+
+/* Danger — red for destructive actions */
+.btn-danger {
+  background-color: var(--color-danger);
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  background-color: var(--color-danger-hover);
+}
+
+/* Icon-only button (e.g., theme toggle) */
+.btn-icon {
+  background: var(--color-secondary);
+  border-radius: var(--radius-full);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: var(--font-size-md);
+  flex-shrink: 0;
+}
+
+/* Small variant for filter row */
+.btn-small {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-xs);
+  border-radius: var(--radius-sm);
+  height: 32px;
+}
+
+
+/* ==========================================================================
+   6. FORM CONTROLS
+   ========================================================================== */
+
+.form-group {
+  margin-bottom: var(--space-4);
+}
+
+/* A horizontal flex row for multiple form fields side-by-side */
+.form-row {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.form-group--amount   { flex: 1 1 100px; min-width: 100px; }
+.form-group--category { flex: 2 1 140px; min-width: 140px; }
+.form-group--date     { flex: 1 1 130px; min-width: 130px; }
+
+/* The shared input/select/textarea style */
+.form-control {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  transition: border-color var(--transition-fast),
+              box-shadow var(--transition-fast),
+              background-color var(--transition-slow);
+  outline: none;
+  height: 40px;
+}
+
+.form-control:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.12);
+}
+
+.form-control::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+/* Smaller variant used in the filter row */
+.form-control--small {
+  height: 32px;
+  font-size: var(--font-size-sm);
+  padding: var(--space-1) var(--space-3);
+}
+
+/* Remove number-input spinners for cleaner look */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] { -moz-appearance: textfield; }
+
+
+/* ==========================================================================
+   7. CARDS
+   ========================================================================== */
+
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-slow),
+              border-color var(--transition-slow);
+}
+
+/* Row inside a card header for title + inline controls */
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.card-header-row .card-title {
+  margin-bottom: 0;
+}
+
+
+/* ==========================================================================
+   8. HEADER
+   ========================================================================== */
+
+.app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-5);
+  max-width: 100%;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-slow),
+              border-color var(--transition-slow);
+}
+
+/* Constrain header content to same max-width as main layout */
+.app-header::before,
+.app-header::after {
+  content: '';
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+
+/* ==========================================================================
+   9. SUMMARY ROW
+   ========================================================================== */
+
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+.summary-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-6);
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-slow),
+              border-color var(--transition-slow);
+}
+
+.summary-label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: var(--space-2);
+}
+
+.summary-value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  transition: color var(--transition-normal);
+}
+
+/* Color the total-spent value red when over budget */
+.summary-value--over-budget {
+  color: var(--color-over-budget) !important;
+}
+
+/* Orange when 80–100% of budget */
+.summary-value--near-budget {
+  color: var(--color-near-budget) !important;
+}
+
+/* Green when under budget */
+.summary-value--under-budget {
+  color: var(--color-under-budget) !important;
+}
+
+/* Left accent stripe per card type */
+.summary-card--total   { border-left: 4px solid var(--color-primary); }
+.summary-card--budget  { border-left: 4px solid var(--color-success); }
+.summary-card--count   { border-left: 4px solid var(--color-warning); }
+
+
+/* ==========================================================================
+   10. EXPENSE LIST
+   ========================================================================== */
+
+.expense-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Individual transaction row */
+.expense-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-alt);
+  transition: background-color var(--transition-fast),
+              border-color var(--transition-slow),
+              transform var(--transition-fast);
+}
+
+.expense-item:hover {
+  background-color: var(--color-surface);
+  transform: translateX(2px);
+}
+
+/* Category icon/emoji badge */
+.expense-category-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(74, 108, 247, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-md);
+  flex-shrink: 0;
+}
+
+/* Description + date text block */
+.expense-info {
+  flex: 1;
+  min-width: 0; /* Allows text truncation */
+}
+
+.expense-description {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  /* Truncate long descriptions with ellipsis */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.expense-meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+/* Category pill label */
+.expense-category-label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  background-color: rgba(74, 108, 247, 0.08);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Dollar amount — right-aligned, prominent */
+.expense-amount {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  flex-shrink: 0;
+  min-width: 64px;
+  text-align: right;
+}
+
+/* Delete button per row — hidden until hover for a clean look */
+.expense-delete-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  color: var(--color-text-placeholder);
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+  flex-shrink: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.expense-item:hover .expense-delete-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.expense-delete-btn:hover {
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+}
+
+/* Filter controls row inside the expense list card header */
+.filter-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+
+/* ==========================================================================
+   11. BUDGET STATUS
+   ========================================================================== */
+
+.budget-status {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  min-height: 48px; /* Prevent layout shift */
+  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+/* Safe state */
+.budget-status--safe {
+  background-color: rgba(39, 174, 96, 0.10);
+  color: var(--color-success);
+  border-left: 3px solid var(--color-success);
+}
+
+/* Warning state (80–100%) */
+.budget-status--warning {
+  background-color: rgba(230, 126, 34, 0.10);
+  color: var(--color-warning);
+  border-left: 3px solid var(--color-warning);
+}
+
+/* Over-budget / danger state */
+.budget-status--danger {
+  background-color: rgba(231, 76, 60, 0.10);
+  color: var(--color-danger);
+  border-left: 3px solid var(--color-danger);
+}
+
+
+/* ==========================================================================
+   12. TAGS (Custom Categories)
+   ========================================================================== */
+
+/* Container for the custom category pill list */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  transition: background-color var(--transition-fast);
+}
+
+/* Small remove button inside each tag */
+.tag-remove-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  padding: 0;
+  line-height: 1;
+  transition: color var(--transition-fast);
+}
+
+.tag-remove-btn:hover {
+  color: var(--color-danger);
+}
+
+
+/* ==========================================================================
+   13. EMPTY STATE
+   ========================================================================== */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-9) var(--space-7);
+  color: var(--color-text-secondary);
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.empty-state-icon {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.empty-state p {
+  font-size: var(--font-size-sm);
+}
+
+/* Hidden utility class — used by JS to show/hide elements */
+.hidden {
+  display: none !important;
+}
+
+
+/* ==========================================================================
+   14. TOAST NOTIFICATION
+   ========================================================================== */
+
+.toast {
+  position: fixed;
+  bottom: var(--space-6);
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background-color: var(--color-text-primary);
+  color: var(--color-surface);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  box-shadow: var(--shadow-lg);
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-normal),
+              transform var(--transition-normal);
+  white-space: nowrap;
+}
+
+/* Active state — JS adds this class to show the toast */
+.toast--visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+
+/* ==========================================================================
+   15. ANIMATIONS
+   ========================================================================== */
+
+/* Slide-in animation for newly added expense items */
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.expense-item--new {
+  animation: slide-in 0.2s ease forwards;
+}
+
+/* Pulse animation used when budget is exceeded */
+@keyframes pulse-red {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.6; }
+}
+
+.animate-pulse {
+  animation: pulse-red 1.2s ease infinite;
+}
+
+
+/* ==========================================================================
+   16. DARK THEME OVERRIDES
+   We only need to redefine the color tokens — everything else inherits.
+   ========================================================================== */
+
+[data-theme="dark"] {
+  --color-bg:               #111111;
+  --color-surface:          #1c1c1e;
+  --color-surface-alt:      #2a2a2c;
+  --color-border:           #2e2e30;
+
+  --color-text-primary:     #f0f0f0;
+  --color-text-secondary:   #9a9a9a;
+  --color-text-placeholder: #555555;
+
+  --color-primary:          #6b8df7;
+  --color-primary-hover:    #5a7be8;
+  --color-secondary:        #2a2a2c;
+  --color-secondary-hover:  #353538;
+
+  --color-danger-bg:        #2d1515;
+
+  --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.3),  0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md:  0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.2);
+  --shadow-lg:  0 8px 24px rgba(0, 0, 0, 0.5), 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+
+/* ==========================================================================
+   17. RESPONSIVE / MEDIA QUERIES
+   ========================================================================== */
+
+/* Tablet: collapse to single-column at 768px */
+@media (max-width: 768px) {
+  .app-container {
+    grid-template-columns: 1fr;
+    padding: var(--space-4);
+    padding-top: calc(var(--header-height) + var(--space-4));
+  }
+
+  .summary-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .summary-row .summary-card:last-child {
+    grid-column: span 2;
+  }
+}
+
+/* Mobile: tighten up at 480px */
+@media (max-width: 480px) {
+  :root {
+    --sidebar-width: 100%;
+  }
+
+  .app-title {
+    font-size: var(--font-size-md);
+  }
+
+  .summary-row {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-row .summary-card:last-child {
+    grid-column: span 1;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .card-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filter-controls {
+    width: 100%;
+  }
+
+  .filter-controls .form-control--small {
+    flex: 1;
+    min-width: 0;
+  }
+}
